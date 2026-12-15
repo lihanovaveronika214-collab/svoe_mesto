@@ -1,13 +1,13 @@
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
-  const I = window.ICONS, KEY = "svoe-mesto-v1";
+  const I = window.ICONS, KEY = "svoe-mesto-v3";
   const PAGES = [
     ["home", "главная", "home"], ["search", "поиск", "search"], ["communities", "сообщества", "chat"],
     ["collections", "мои подборки", "bookmark"], ["create", "создать", "plus"], ["profile", "личный кабинет", "user"]
   ];
   const CATS = [["all", "все"], ["illustration", "иллюстрации"], ["design", "дизайн"], ["photo", "фото"], ["music", "музыка"]];
   const def = {
-    name: "Ника", avatar: D.avatar, posts: [], joined: [], extraComm: [], favs: [],
+    name: "", avatar: "", posts: [], joined: [], extraComm: [], favs: [],
     collections: D.collections.map(c => ({ ...c, items: [...c.items] }))
   };
   let S;
@@ -16,14 +16,18 @@
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const allPosts = () => [...S.posts, ...D.posts];
   const byId = id => allPosts().find(p => p.id === id);
-  const tile = p => `<button class="tile" data-open="${p.id}" aria-label="${esc(p.title || "публикация")}"><img src="${p.src}" alt="${esc(p.title || "")}" loading="lazy"></button>`;
-  const grid = list => `<div class="grid">${list.length ? list.map(tile).join("") : '<p class="empty">Здесь пока пусто</p>'}</div>`;
+  const blank = c => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="${c}"/><circle cx="150" cy="200" r="80" fill="#f7f1e5" opacity=".55"/></svg>`);
+  const tile = (p, i = 0) => `<button class="tile" style="--i:${Math.min(i, 14)}" data-open="${p.id}" aria-label="${esc(p.title || "публикация")}"><img src="${p.src}" alt="${esc(p.title || "")}" loading="lazy"></button>`;
+  const grid = list => `<div class="grid">${list.length ? list.map((p, i) => tile(p, i)).join("") : '<p class="empty">Здесь пока пусто</p>'}</div>`;
   const fmt = n => n >= 1000 ? (n / 1000).toFixed(1).replace(".", ",") + "к" : n;
 
   /* ---------- меню ---------- */
   $("#sideNav").innerHTML = PAGES.map(p => `<a class="f" href="#/${p[0]}" data-p="${p[0]}">${p[1]}</a>`).join("");
   $("#botNav").innerHTML = PAGES.map(p => `<a href="#/${p[0]}" data-p="${p[0]}" aria-label="${p[1]}">${I[p[2]]}</a>`).join("");
-  const setAva = () => { $("#topAva").src = S.avatar; };
+  const um = I.user.match(/viewBox="([^"]+)"/)[1], ui = I.user.replace(/^<svg[^>]*>|<\/svg>$/g, "").replace(/currentColor/g, "#f7f1e5");
+  const DEF_AVA = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#70d6c1"/><svg x="22" y="22" width="56" height="56" viewBox="${um}" fill="none">${ui}</svg></svg>`);
+  const ava = () => S.avatar || DEF_AVA;
+  const setAva = () => { $("#topAva").src = ava(); };
 
   /* ---------- окна ---------- */
   const modal = $("#modal");
@@ -97,8 +101,8 @@
 
     create: () => `
       <h1 class="h pad">создать публикацию</h1>
-      <div class="create-row"><label class="up lc card" id="up" tabindex="0">
-        <input type="file" id="file" accept="image/*" hidden>${I.image}<span>выберите файл на<br>устройстве</span></label>
+      <div class="create-row"><div class="up lc card" id="up">
+        <input type="file" id="file" accept="image/*" aria-label="выберите файл на устройстве">${I.image}<span>выберите файл на<br>устройстве</span></div>
       <div class="create-col"><textarea class="desc" id="desc" placeholder="опишите публикацию" maxlength="300"></textarea>
       <button class="btn pub" id="pub">опубликовать</button></div></div>`,
 
@@ -106,8 +110,8 @@
       const mine = [...S.posts, ...D.myPosts.map(byId).filter(Boolean)];
       return `<div class="prof-body">
       <div class="prof-top"><img class="d-only privet-d" src="assets/privet.svg" alt="Привет!!">
-        <div class="me"><div class="big"><img src="${S.avatar}" alt=""></div>
-        <div class="nm f">${esc(S.name)}</div>
+        <div class="me"><div class="big"><img src="${ava()}" alt=""></div>
+        <div class="nm f"${S.name ? "" : ' style="color:var(--muted)"'}>${S.name ? esc(S.name) : "ваше имя"}</div>
         <button class="btn edit" data-act="edit">редактировать</button></div></div>
       <div class="stats"><div><b>${mine.length}</b><span>публикации</span></div>
         <div><b>${S.collections.length}</b><span>подборок</span></div>
@@ -122,10 +126,10 @@
 
   /* ---------- поиск ---------- */
   let cat = "all";
-  function drawSearch() {
+  function drawSearch(first) {
     const q = ($("#q").value || "").trim().toLowerCase();
     const l = allPosts().filter(p => (cat === "all" || p.cat === cat) && (!q || (p.title || "").toLowerCase().includes(q) || (p.text || "").toLowerCase().includes(q)));
-    $("#sgrid").innerHTML = grid(l);
+    $("#sgrid").innerHTML = grid(l); $("#sgrid").classList.toggle("still", !first);
   }
 
   /* ---------- кабинет: вкладки ---------- */
@@ -147,7 +151,7 @@
     document.body.dataset.page = p;
     document.querySelectorAll("[data-p]").forEach(a => a.classList.toggle("on", a.dataset.p === p));
     $("#view").innerHTML = views[p]();
-    if (p === "search") { cat = "all"; drawSearch(); }
+    if (p === "search") { cat = "all"; drawSearch(true); }
     if (p === "profile") drawTab("posts");
     setAva(); window.scrollTo(0, 0);
   }
@@ -160,13 +164,12 @@
     if (e.target.id === "file" && e.target.files[0]) {
       readImg(e.target.files[0], 900, url => {
         pending = url;
-        const up = $("#up"); up.querySelectorAll(".pv").forEach(n => n.remove());
-        up.insertAdjacentHTML("beforeend", `<img class="pv" src="${url}" alt="">`);
+        const up = $("#up"); up.querySelectorAll(".pv,.chg").forEach(n => n.remove());
+        up.insertAdjacentHTML("beforeend", `<img class="pv" src="${url}" alt=""><span class="chg lc">нажмите, чтобы заменить</span>`);
       });
     }
     if (e.target.id === "ava") readImg(e.target.files[0], 400, url => { $("#avaPrev").src = url; $("#avaPrev").dataset.v = url; });
   });
-  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "up") $("#file").click(); });
 
   document.addEventListener("click", e => {
     const t = e.target.closest("button,a,label");
@@ -180,19 +183,24 @@
       toast(i < 0 ? "Вы вступили" : "Вы вышли"); route();
     }
     if (t.dataset.col) openCol(t.dataset.col);
-    if (t.id === "up") { e.preventDefault(); $("#file").click(); }
     if (t.id === "pub") publish();
     const a = t.dataset.act;
     if (a === "edit") editProfile();
-    if (a === "newcomm") ask("Новое сообщество", "название сообщества", n => { S.extraComm.unshift({ id: "x" + Date.now(), name: n, n: 1, cover: D.newCommunityCover, color: "var(--coral)" }); S.joined.push(S.extraComm[0].id); save(); toast("Сообщество создано"); route(); });
-    if (a === "newcol") ask("Новая подборка", "название подборки", n => { S.collections.unshift({ id: "x" + Date.now(), name: n, cover: D.collections[0].cover, base: 0, items: [] }); save(); toast("Подборка создана"); route(); });
+    if (a === "newcomm") ask("Новое сообщество", "название сообщества", "1", blank("#ffd84d"), (n, cover) => { S.extraComm.unshift({ id: "x" + Date.now(), name: n, n: 1, cover, color: "var(--coral)" }); S.joined.push(S.extraComm[0].id); save(); toast("Сообщество создано"); route(); });
+    if (a === "newcol") ask("Новая подборка", "название подборки", "3/4", blank("#ff5c8a"), (n, cover) => { S.collections.unshift({ id: "x" + Date.now(), name: n, cover, base: 0, items: [] }); save(); toast("Подборка создана"); route(); });
     if (a === "close") closeModal();
   });
 
-  function ask(title, ph, ok) {
-    openModal(`<h2 class="f">${title}</h2><input type="text" id="ask" placeholder="${ph}" maxlength="30"><button class="btn" id="askOk">создать</button><button class="btn alt" data-act="close">отмена</button>`);
+  function ask(title, ph, ar, def, ok) {
+    let cover = null;
+    openModal(`<h2 class="f">${title}</h2>
+      <button type="button" class="cover-pick" id="cpick" style="aspect-ratio:${ar}"><img id="cprev" src="${def}" alt=""><span class="lc">выбрать обложку</span></button>
+      <input type="file" id="cfile" accept="image/*" hidden>
+      <input type="text" id="ask" placeholder="${ph}" maxlength="30"><button class="btn" id="askOk">создать</button><button class="btn alt" data-act="close">отмена</button>`);
     const inp = $("#ask"); inp.focus();
-    const go = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } closeModal(); ok(v); };
+    $("#cpick").onclick = () => $("#cfile").click();
+    $("#cfile").onchange = e => { if (e.target.files[0]) readImg(e.target.files[0], 500, u => { cover = u; $("#cprev").src = u; }); };
+    const go = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } closeModal(); ok(v, cover || def); };
     $("#askOk").onclick = go; inp.onkeydown = e => { if (e.key === "Enter") go(); };
   }
 
@@ -231,13 +239,13 @@
   }
 
   function editProfile() {
-    openModal(`<h2 class="f">Редактировать</h2><div class="mini"><img id="avaPrev" src="${S.avatar}" alt=""></div>
+    openModal(`<h2 class="f">Редактировать</h2><div class="mini"><img id="avaPrev" src="${ava()}" alt=""></div>
       <input type="file" id="ava" accept="image/*" hidden><button class="btn alt" id="pick">сменить аватарку</button>
       <input type="text" id="nm" value="${esc(S.name)}" maxlength="20" placeholder="имя" style="margin-top:14px">
       <button class="btn" id="ok">сохранить</button><button class="btn alt" data-act="close">отмена</button>`);
     $("#pick").onclick = () => $("#ava").click();
     $("#ok").onclick = () => {
-      S.name = $("#nm").value.trim() || S.name;
+      S.name = $("#nm").value.trim();
       const v = $("#avaPrev").dataset.v; if (v) S.avatar = v;
       save(); closeModal(); toast("Сохранено"); route();
     };

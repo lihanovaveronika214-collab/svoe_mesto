@@ -198,4 +198,70 @@ main{padding:84px 0 110px;min-height:100vh}
   .gwrap .grid{grid-template-columns:repeat(2,1fr);max-width:none}
   .toast{bottom:40px}
 }
-@media(prefers-reduced-motion:no-preference){.chip,.btn,#sideNav a,.col,.comm{transition:transform .15s}.btn:active,.chip:active,.col:active{transform:scale(.97)}}
+
+/* ---------- загрузка файла и выбор обложки ---------- */
+.up input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:3;font-size:0}
+.up:focus-within{outline:3px dashed var(--c);outline-offset:3px}
+.up img.pv{z-index:1}
+.chg{position:absolute;z-index:2;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(247,241,229,.92);color:var(--c);border-radius:20px;padding:5px 14px;font-size:15px;white-space:nowrap;pointer-events:none}
+.cover-pick{display:block;position:relative;width:150px;margin:0 auto 14px;border-radius:24px;overflow:hidden;box-shadow:var(--sh)}
+.cover-pick img{width:100%;height:100%;object-fit:cover}
+.cover-pick span{position:absolute;inset:auto 0 0;background:rgba(247,241,229,.9);padding:6px 4px;font-size:14px;color:var(--c)}
+
+/* ---------- анимации: мягкие, «желейные», как формы на макете ---------- */
+@media(prefers-reduced-motion:no-preference){
+  :root{--bounce:cubic-bezier(.34,1.56,.64,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}}
+  @keyframes pop{0%{transform:scale(.55);opacity:0}60%{transform:scale(1.07);opacity:1}100%{transform:scale(1)}}
+  @keyframes fade{from{opacity:0}}
+  @keyframes jelly{0%{transform:scale(1)}30%{transform:scale(1.2,.82)}50%{transform:scale(.88,1.14)}72%{transform:scale(1.06,.96)}100%{transform:scale(1)}}
+  @keyframes float{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(10px,-12px) rotate(3deg)}}
+  @keyframes float2{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-12px,8px) rotate(-3deg)}}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
+  @keyframes squish{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,.985)}}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
+  /* появление страницы и плиток */
+  #view>*:not(.grid){animation:rise .6s var(--bounce) backwards}
+  #view>*:nth-child(2){animation-delay:.07s}#view>*:nth-child(3){animation-delay:.14s}#view>*:nth-child(4){animation-delay:.21s}
+  .tile{animation:pop .55s var(--bounce) backwards;animation-delay:calc(var(--i,0)*55ms);transition:transform .3s var(--bounce),box-shadow .3s}
+  .still .tile{animation:none}
+  .tile:hover{transform:scale(1.04) rotate(-1deg);box-shadow:0 12px 26px rgba(120,100,60,.35);z-index:2}
+  .tile:active{transform:scale(.97)}
+
+  /* кнопки и карточки */
+  .btn,.chip,.explore,.card,.col,.comm,.go,.edit,#sideNav a,.bottom a,.ava{transition:transform .28s var(--bounce),box-shadow .28s,background-color .2s,color .2s}
+  .btn:hover,.chip:hover,.edit:hover{transform:translateY(-3px) rotate(-1.2deg)}
+  .btn:active,.chip:active,.col:active,.explore:active,.card:active,#sideNav a:active{transform:scale(.93)}
+  .chip.on{animation:pop .45s var(--bounce)}
+  .col:hover,.comm:hover,.add:hover{transform:translateY(-5px) rotate(-.8deg);box-shadow:0 14px 28px rgba(120,100,60,.34)}
+  .add svg,.col.new svg{transition:transform .4s var(--bounce)}
+  .add:hover svg,.col.new:hover svg{transform:rotate(90deg) scale(1.15)}
+  .go:hover{transform:scale(1.15) rotate(8deg)}
+  .go.on svg{animation:pop .5s var(--bounce)}
+  .up:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(120,100,60,.34)}
+  .up:hover svg{animation:wiggle .6s}
+  .ava:hover{transform:scale(1.1) rotate(6deg)}
+  .me .big{transition:transform .4s var(--bounce)}.me .big:hover{transform:rotate(-5deg) scale(1.05)}
+
+  /* меню */
+  #sideNav a:hover{transform:translateX(8px) rotate(-1.2deg);box-shadow:0 12px 18px rgba(120,100,60,.36)}
+  #sideNav a.on,.bottom a.on{animation:jelly .65s}
+  .bottom a:hover svg{animation:wiggle .5s}
+  .logo-big:hover img{animation:wiggle .6s}
+
+  /* всплывающие окна */
+  .modal{animation:fade .2s}
+  .sheet{animation:pop .45s var(--bounce)}
+  .toast{animation:pop .4s var(--bounce)}
+
+  /* оживший «Привет!!» и главная */
+  .privet,.privet-d{transform-origin:50% 100%;animation:squish 3.6s ease-in-out infinite}
+  .hero path:first-of-type{animation:float 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .hero path:last-of-type{animation:float2 8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .hero .lp.a{animation:bob 4.2s ease-in-out infinite}
+  .hero .lp.b{animation:bob 4.2s ease-in-out -2.1s infinite}
+  .explore{animation:pulse 2.6s ease-in-out infinite}
+  .explore:hover{background:var(--pink);color:var(--cream);transform:scale(1.07) rotate(-1.5deg);animation:none}
+}
