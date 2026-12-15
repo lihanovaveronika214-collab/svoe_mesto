@@ -66,11 +66,11 @@
       <div class="m-only"><img class="privet" src="assets/privet.svg" alt="Привет!!">
       <h2 class="rec lc">рекомендации</h2>${grid(D.home.map(byId))}</div>
       <div class="d-only"><div class="hero">
-        <svg viewBox="0 0 330 264" aria-hidden="true">
+        <svg viewBox="0 0 330 300" aria-hidden="true">
           <path fill="#70d6c1" d="M12 150C-2 92 40 52 98 22c30-16 44 4 56 12 14 8 22-22 54-14 26 6 38 36 64 70 6 10 6 40-60 40-40 0-60 26-82 60-14 22-70 8-90-6-26-4-28-18-28-34z"/>
           <path fill="#ffd84d" d="M82 196C66 130 98 82 156 62c52-16 66 18 90 12 40-4 66 28 66 60 0 30-34 38-52 44-20 8 8 24 22 34 24 20 22 60-34 72-60 14-90-22-130-44-28-14-36-22-36-40z"/>
         </svg>
-        <div class="lp a"></div><div class="lp b"></div></div>
+        <img class="lp a" src="assets/logo-svoe.svg" alt="Свое"><img class="lp b" src="assets/logo-mesto.svg" alt="Место"></div>
         <a class="explore lc" href="#/search">исследовать</a></div>`,
 
     search: () => `
